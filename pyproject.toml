@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "auto-mas-baah-adapter"
+version = "0.1.0.dev0"
+description = "BAAH specialized script adapter for AUTO-MAS"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "AUTO-MAS Team" }]
+keywords = ["auto-mas-plugin", "auto-mas-id:baah_adapter"]
+
+[project.urls]
+Repository = "https://github.com/AUTO-MAS-Project/AUTO-MAS-BAAH-Adapter"
+Changelog = "https://github.com/AUTO-MAS-Project/AUTO-MAS-BAAH-Adapter/blob/dev/CHANGELOG.md"
+Issues = "https://github.com/AUTO-MAS-Project/AUTO-MAS-BAAH-Adapter/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
