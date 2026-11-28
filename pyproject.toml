@@ -20,3 +20,6 @@ Issues = "https://github.com/AUTO-MAS-Project/AUTO-MAS-BAAH-Adapter/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+baah_adapter = ["auto_mas_icon.png"]
