@@ -1,0 +1,25 @@
+section { margin-top: 16px; }
+.choose { display: flex; flex-wrap: wrap; gap: 8px; }
+.choose input { flex: 1 1 15rem; }
+textarea, button {
+  padding: 5px 10px;
+  border: 1px solid var(--mas-border);
+  border-radius: var(--mas-radius);
+  background: var(--mas-bg-elevated);
+  color: inherit;
+  font: inherit;
+}
+textarea { width: 100%; resize: vertical; }
+button:enabled { cursor: pointer; }
+#tags { display: flex; flex-wrap: wrap; gap: 6px; }
+#tags span {
+  padding: 0 7px;
+  border: 1px solid var(--mas-border);
+  border-radius: var(--mas-radius);
+}
+#tags [data-color="green"] { color: var(--mas-success, #389e0d); }
+#tags [data-color="red"] { color: var(--mas-danger, #cf1322); }
+#tags [data-color="blue"] { color: var(--mas-primary, #1677ff); }
+#tags [data-color="orange"] { color: var(--mas-warning, #d46b08); }
+#tags [data-color="yellow"] { color: var(--mas-warning, #ad8b00); }
+#error { margin: 0; color: var(--mas-danger); }
