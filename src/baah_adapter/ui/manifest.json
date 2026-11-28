@@ -1,0 +1,7 @@
+{
+  "manifestVersion": 1,
+  "pages": {
+    "account": { "web": { "entry": "account.html", "panelApi": 1 } }
+  },
+  "bindings": []
+}

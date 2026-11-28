@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "auto-mas-baah-adapter"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "BAAH specialized script adapter for AUTO-MAS"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -12,6 +12,7 @@ license = "AGPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [{ name = "AUTO-MAS Team" }]
 keywords = ["auto-mas-plugin", "auto-mas-id:baah_adapter"]
+dependencies = ["auto-mas-core>=5.10.0b2,<6"]
 
 [project.urls]
 Repository = "https://github.com/AUTO-MAS-Project/AUTO-MAS-BAAH-Adapter"
@@ -22,4 +23,14 @@ Issues = "https://github.com/AUTO-MAS-Project/AUTO-MAS-BAAH-Adapter/issues"
 where = ["src"]
 
 [tool.setuptools.package-data]
-baah_adapter = ["auto_mas_icon.png"]
+baah_adapter = ["auto_mas_icon.png", "resources/*.json", "ui/*.html", "ui/*.js", "ui/*.css", "ui/manifest.json", "i18n/*.json"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["baah_adapter"]
+known-third-party = ["auto_mas_core"]
