@@ -51,8 +51,16 @@ function readTags(encoded) {
 function showConfig({ config }) {
   info = config.Info
   for (const control of controls) {
-    if (control !== document.activeElement) control.value = info[control.id] ?? ''
+    if (control.id !== 'ConfigName' && control !== document.activeElement) {
+      control.value = info[control.id] ?? ''
+    }
   }
+  replaceNames(
+    [...byId('ConfigName').options]
+      .filter(option => !option.disabled)
+      .map(option => ({ label: option.label, value: option.value })),
+    info.ConfigName ?? ''
+  )
   const tags = readTags(info.Tag).map(tag => {
     const badge = document.createElement('span')
     badge.textContent = tag.text
@@ -76,9 +84,9 @@ async function request(method, path, body) {
   return response.data
 }
 
-function replaceNames(items) {
+function replaceNames(items, selected) {
   const control = byId('ConfigName')
-  const selected = control.value || info.ConfigName || ''
+  selected ??= control.value || info.ConfigName || ''
   const options = items.map(item => new Option(item.label, item.value))
   // 保留已保存但文件暂不可用的绑定，避免列表刷新时误选第一份配置。
   if (selected && !items.some(item => item.value === selected)) {
