@@ -143,7 +143,10 @@ async function generate() {
     const { configName } = await request('POST', '/config/create-recommended', { scriptId })
     ++optionsVersion
     const options = byId('ConfigName')
-    if (![...options.options].some(item => item.value === configName)) {
+    const existing = [...options.options].find(item => item.value === configName)
+    if (existing) {
+      existing.disabled = false
+    } else {
       options.append(new Option(configName, configName))
     }
     const { messages } = await panel.translate([{ key: 'panel.created', params: { name: configName } }])
