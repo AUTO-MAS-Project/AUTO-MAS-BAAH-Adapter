@@ -36,8 +36,9 @@
       <section>
         <label for="ConfigName" data-label="Info.ConfigName.label"></label>
         <div class="choose">
-          <input id="ConfigName" list="configs" autocomplete="off">
-          <datalist id="configs"></datalist>
+          <select id="ConfigName">
+            <option id="config-placeholder" value="" disabled data-label="panel.configPlaceholder"></option>
+          </select>
           <button id="generate" type="button" data-label="panel.generate"></button>
         </div>
         <p class="hint" data-label="panel.templateHint"></p>

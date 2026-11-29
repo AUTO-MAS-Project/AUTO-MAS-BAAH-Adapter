@@ -1,6 +1,6 @@
 section { margin-top: 16px; }
 .choose { display: flex; flex-wrap: wrap; gap: 8px; }
-.choose input { flex: 1 1 15rem; }
+.choose select { flex: 1 1 15rem; }
 textarea, button {
   padding: 5px 10px;
   border: 1px solid var(--mas-border);

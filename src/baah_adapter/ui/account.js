@@ -21,12 +21,11 @@ function setBusy(busy) {
 
 async function localize() {
   const version = ++labelsVersion
-  const keys = [...labels.map(label => label.dataset.label), 'panel.configPlaceholder']
+  const keys = labels.map(label => label.dataset.label)
   const { locale, messages } = await panel.translate(keys)
   if (version !== labelsVersion) return
   document.documentElement.lang = locale
   for (const label of labels) label.textContent = messages[label.dataset.label]
-  byId('ConfigName').placeholder = messages['panel.configPlaceholder']
 }
 
 function updateState(next) {
@@ -78,7 +77,17 @@ async function request(method, path, body) {
 }
 
 function replaceNames(items) {
-  byId('configs').replaceChildren(...items.map(item => new Option(item.label, item.value)))
+  const control = byId('ConfigName')
+  const selected = control.value || info.ConfigName || ''
+  const options = items.map(item => new Option(item.label, item.value))
+  // 保留已保存但文件暂不可用的绑定，避免列表刷新时误选第一份配置。
+  if (selected && !items.some(item => item.value === selected)) {
+    const missing = new Option(selected, selected)
+    missing.disabled = true
+    options.unshift(missing)
+  }
+  control.replaceChildren(byId('config-placeholder'), ...options)
+  control.value = selected
 }
 
 async function refreshNames() {
@@ -96,7 +105,7 @@ async function save(control) {
   let value = control.value
   if (field === 'Status') value = value === 'true'
   if (field === 'RemainedDay') value = value === '' ? -1 : Number(value)
-  if (field === 'ConfigName' && ![...byId('configs').options].some(item => item.value === value)) {
+  if (field === 'ConfigName' && ![...control.options].some(item => item.value === value && !item.disabled)) {
     control.value = info.ConfigName || ''
     return
   }
@@ -125,7 +134,7 @@ async function generate() {
   try {
     const { configName } = await request('POST', '/config/create-recommended', { scriptId })
     ++optionsVersion
-    const options = byId('configs')
+    const options = byId('ConfigName')
     if (![...options.options].some(item => item.value === configName)) {
       options.append(new Option(configName, configName))
     }
