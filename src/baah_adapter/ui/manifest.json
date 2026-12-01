@@ -1,7 +1,13 @@
 {
   "manifestVersion": 1,
   "pages": {
-    "account": { "web": { "entry": "account.html", "panelApi": 1 } }
+    "account": {
+      "web": {
+        "entry": "account.js",
+        "panelApi": 2,
+        "styles": ["account.css"]
+      }
+    }
   },
   "bindings": []
 }

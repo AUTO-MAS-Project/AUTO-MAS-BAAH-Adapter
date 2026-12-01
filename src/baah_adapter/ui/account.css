@@ -1,25 +1,45 @@
-section { margin-top: 16px; }
-.choose { display: flex; flex-wrap: wrap; gap: 8px; }
-.choose input { flex: 1 1 15rem; }
-textarea, button {
-  padding: 5px 10px;
-  border: 1px solid var(--mas-border);
-  border-radius: var(--mas-radius);
-  background: var(--mas-bg-elevated);
-  color: inherit;
-  font: inherit;
+.baah-account-panel .baah-account-alert {
+  margin-bottom: 16px;
 }
-textarea { width: 100%; resize: vertical; }
-button:enabled { cursor: pointer; }
-#tags { display: flex; flex-wrap: wrap; gap: 6px; }
-#tags span {
-  padding: 0 7px;
-  border: 1px solid var(--mas-border);
-  border-radius: var(--mas-radius);
+
+.baah-account-panel .baah-full-width {
+  width: 100%;
 }
-#tags [data-color="green"] { color: var(--mas-success, #389e0d); }
-#tags [data-color="red"] { color: var(--mas-danger, #cf1322); }
-#tags [data-color="blue"] { color: var(--mas-primary, #1677ff); }
-#tags [data-color="orange"] { color: var(--mas-warning, #d46b08); }
-#tags [data-color="yellow"] { color: var(--mas-warning, #ad8b00); }
-#error { margin: 0; color: var(--mas-danger); }
+
+.baah-account-panel .baah-config-choose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.baah-account-panel .baah-config-select {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.baah-account-panel .baah-hint {
+  margin-top: 6px;
+  color: var(--ant-color-text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.baah-account-panel .baah-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.baah-account-panel .baah-stat-value {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: var(--ant-border-radius-lg, 8px);
+  background: var(--ant-color-fill-quaternary);
+  color: var(--ant-color-text);
+  font-variant-numeric: tabular-nums;
+}

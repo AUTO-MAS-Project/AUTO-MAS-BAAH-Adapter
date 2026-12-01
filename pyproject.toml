@@ -23,7 +23,7 @@ Issues = "https://github.com/AUTO-MAS-Project/AUTO-MAS-BAAH-Adapter/issues"
 where = ["src"]
 
 [tool.setuptools.package-data]
-baah_adapter = ["auto_mas_icon.png", "resources/*.json", "ui/*.html", "ui/*.js", "ui/*.css", "ui/manifest.json", "i18n/*.json"]
+baah_adapter = ["auto_mas_icon.png", "resources/*.json", "ui/*.js", "ui/*.css", "ui/manifest.json", "i18n/*.json"]
 
 [tool.ruff]
 target-version = "py312"
