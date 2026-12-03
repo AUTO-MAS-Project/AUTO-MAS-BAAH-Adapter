@@ -8,6 +8,7 @@
   "plugins.baah_adapter.user.config.Info.Status.label": "启用状态",
   "plugins.baah_adapter.user.config.Info.Status.options.on": "启用",
   "plugins.baah_adapter.user.config.Info.Status.options.off": "禁用",
+  "plugins.baah_adapter.user.config.Info.Tag.label": "账号标签",
   "plugins.baah_adapter.user.config.Info.RemainedDay.label": "剩余天数",
   "plugins.baah_adapter.user.config.Info.Notes.label": "备注",
   "plugins.baah_adapter.user.config.Info.ActivityLineType.label": "提醒服务器",
