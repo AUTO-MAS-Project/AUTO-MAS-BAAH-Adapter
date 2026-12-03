@@ -8,6 +8,7 @@
   "plugins.baah_adapter.user.config.Info.Status.label": "有効状態",
   "plugins.baah_adapter.user.config.Info.Status.options.on": "有効",
   "plugins.baah_adapter.user.config.Info.Status.options.off": "無効",
+  "plugins.baah_adapter.user.config.Info.Tag.label": "アカウントタグ",
   "plugins.baah_adapter.user.config.Info.RemainedDay.label": "残り日数",
   "plugins.baah_adapter.user.config.Info.Notes.label": "メモ",
   "plugins.baah_adapter.user.config.Info.ActivityLineType.label": "通知サーバー",

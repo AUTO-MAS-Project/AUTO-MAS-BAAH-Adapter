@@ -8,6 +8,7 @@
   "plugins.baah_adapter.user.config.Info.Status.label": "Enabled",
   "plugins.baah_adapter.user.config.Info.Status.options.on": "Enabled",
   "plugins.baah_adapter.user.config.Info.Status.options.off": "Disabled",
+  "plugins.baah_adapter.user.config.Info.Tag.label": "Account tags",
   "plugins.baah_adapter.user.config.Info.RemainedDay.label": "Days left",
   "plugins.baah_adapter.user.config.Info.Notes.label": "Note",
   "plugins.baah_adapter.user.config.Info.ActivityLineType.label": "Reminder server",
