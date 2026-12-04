@@ -47,5 +47,7 @@
   "plugins.baah_adapter.script.config.Update.Channel.options.beta": "Beta",
   "plugins.baah_adapter.script.config.Update.TakeoverEnabled.label": "Take over updates",
   "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.label": "MirrorChyan CDK",
-  "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.tip": "Empty falls back to global key"
+  "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.tip": "Empty falls back to global key",
+  "plugins.baah_adapter.scripts.type.BAAH": "BAAH",
+  "plugins.baah_adapter.scripts.create.typeDesc.BAAH": "Blue Archive Aris Helper · daily task automation with instance management"
 }
