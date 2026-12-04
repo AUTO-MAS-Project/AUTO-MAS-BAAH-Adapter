@@ -47,5 +47,7 @@
   "plugins.baah_adapter.script.config.Update.Channel.options.beta": "公测版",
   "plugins.baah_adapter.script.config.Update.TakeoverEnabled.label": "接管更新",
   "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.label": "Mirror 酱 CDK",
-  "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.tip": "留空回退全局 Key"
+  "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.tip": "留空回退全局 Key",
+  "plugins.baah_adapter.scripts.type.BAAH": "BAAH脚本",
+  "plugins.baah_adapter.scripts.create.typeDesc.BAAH": "碧蓝档案爱丽丝助手专项，自动完成每日任务与多实例（账号）管理"
 }

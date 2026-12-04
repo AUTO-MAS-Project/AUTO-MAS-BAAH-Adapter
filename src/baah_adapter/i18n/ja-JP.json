@@ -47,5 +47,7 @@
   "plugins.baah_adapter.script.config.Update.Channel.options.beta": "ベータ版",
   "plugins.baah_adapter.script.config.Update.TakeoverEnabled.label": "更新を引き受ける",
   "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.label": "MirrorChyan CDK",
-  "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.tip": "空欄ならグローバル Key にフォールバック"
+  "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.tip": "空欄ならグローバル Key にフォールバック",
+  "plugins.baah_adapter.scripts.type.BAAH": "BAAH",
+  "plugins.baah_adapter.scripts.create.typeDesc.BAAH": "ブルーアーカイブのデイリータスク自動化と複数アカウント管理"
 }
