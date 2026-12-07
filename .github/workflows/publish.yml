@@ -77,6 +77,31 @@ jobs:
                   ):
                       raise SystemExit(f"tags_i18n 缺少 {locale} 标签")
           PY
+      - name: 检出测试用宿主
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: AUTO-MAS-Project/AUTO-MAS
+          ref: 1892e6cc0e6c11607f0517e7bec0b655a830b26b
+          path: test-host
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d
+        if: github.event_name == 'pull_request'
+        with:
+          version: "0.12.3"
+          enable-cache: true
+          cache-dependency-glob: test-host/uv.lock
+      - name: 验证备份恢复写入当前绑定配置
+        if: github.event_name == 'pull_request'
+        env:
+          AUTO_MAS_ENV: development
+        run: |
+          uv sync --project test-host --locked --group dev
+          uv pip install --python test-host/.venv/bin/python --no-deps dist/*.whl
+          export PYTHONPATH="$GITHUB_WORKSPACE/test-host/plugins/auto_mas_core/src:$GITHUB_WORKSPACE/test-host"
+          cd "$(mktemp -d)"
+          "$GITHUB_WORKSPACE/test-host/.venv/bin/python" -m pytest -q \
+            "$GITHUB_WORKSPACE/tests/test_baah_native_config.py::test_restore_native_snapshot_uses_current_binding"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: python-distributions
