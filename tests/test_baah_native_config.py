@@ -1,12 +1,19 @@
-"""托管运行只覆盖设备和生命周期配置，不改写原生任务与关卡轮换。"""
+"""托管运行与备份恢复保留原生配置归属。"""
 
 import asyncio
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
+from auto_mas_core import Config, ConfigCollection
+from auto_mas_core.host.utils_common_config.restore import (
+    RestoreContext,
+    build_restore_service,
+)
 
+from baah_adapter.adapter import BAAHAdapter
 from baah_adapter.auto_proxy import AutoProxyTask
+from baah_adapter.config import BAAHConfig, BAAHUserConfig
 from baah_adapter.tools.config_manager import read_json, write_json
 
 
@@ -75,3 +82,59 @@ async def test_native_tasks_and_rotation_survive_managed_run(
 
     assert read_json(task.user_config_path) == native
     assert read_json(task.software_config_path) == software
+
+
+@pytest.mark.asyncio
+async def test_restore_native_snapshot_uses_current_binding(tmp_path, monkeypatch):
+    profile = tmp_path / "mas"
+    profile.mkdir()
+    monkeypatch.chdir(profile)
+    install = tmp_path / "baah"
+    install.mkdir()
+    exe = install / "BAAH.exe"
+    exe.touch()
+    native = install / "BAAH_CONFIGS"
+    native.mkdir()
+    original = native / "original.json"
+    current = native / "current.json"
+    snapshot_contents = b'{"profile":"archive"}'
+    original_edit = b'{"profile":"original edited after archive"}'
+    current_contents = b'{"profile":"current before restore"}'
+    original.write_bytes(snapshot_contents)
+    current.write_bytes(current_contents)
+
+    scripts = ConfigCollection.build([BAAHConfig])
+    await scripts.activate()
+    script_id = scripts.add(BAAHConfig, payload={"Script": {"BAAHPath": str(exe)}})
+    await scripts.commit()
+    script = scripts[script_id]
+    user_id = script.users.add(
+        BAAHUserConfig, payload={"Info": {"ConfigName": "original"}}
+    )
+    await script.users.commit()
+    user = script.users[user_id]
+    service = build_restore_service(
+        RestoreContext(
+            config=Config,
+            script_config=script,
+            script_id=str(script_id),
+            user_id=str(user_id),
+        ),
+        list(BAAHAdapter.decl.restore_pools),
+    )
+    snapshot = await service.ensure("native")
+    assert snapshot["created"]
+
+    original.write_bytes(original_edit)
+    user.Info.ConfigName = "current"
+    await user.commit()
+    await service.restore("native", snapshot["time"])
+
+    assert original.read_bytes() == original_edit
+    assert current.read_bytes() == snapshot_contents
+    assert user.Info.ConfigName == "current"
+
+    newest = (await service.list("native"))[0]["time"]
+    assert newest != snapshot["time"]
+    await service.restore("native", newest)
+    assert current.read_bytes() == current_contents
