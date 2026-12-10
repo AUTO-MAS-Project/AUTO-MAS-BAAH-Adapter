@@ -24,6 +24,5 @@ class BAAHAdapter(ScriptAdapterPlugin):
         expander_class=BAAHExpander,
         supported_modes=(TaskMode.AUTO_PROXY,),
         activity_game="bluearchive",
-        game_kinds=("emulator",),
         restore_pools=tuple(RESTORE_POOLS),
     )

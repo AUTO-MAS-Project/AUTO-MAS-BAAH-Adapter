@@ -107,8 +107,8 @@ class AutoProxyTask(AutoProxyWorker):
         "failure": compile_log_signs("运行出错:|Error occurred:"),
     }
 
-    def __init__(self, expander, user, config: BAAHUserConfig):
-        super().__init__(expander, user, config)
+    def __init__(self, expander, user, config: BAAHUserConfig, *, device=None):
+        super().__init__(expander, user, config, device=device)
         self.script_config = expander.script_config
         self.cur_user_uid = uuid.UUID(user.info.user_id)
         self.push_log: list[log_box.LogEntry] = []
@@ -341,7 +341,7 @@ class AutoProxyTask(AutoProxyWorker):
         try:
             with operation(self, "start_game"):
                 device_info = await self.emulator.open(
-                    str(game_device_id(self.script_config))
+                    str(game_device_id(self.cur_user_config, device=self.device))
                 )
         except Exception as e:
             logger.opt(exception=True).warning(f"启动模拟器失败: {e}")

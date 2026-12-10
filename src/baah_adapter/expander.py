@@ -48,7 +48,6 @@ from auto_mas_core.host.models_schema import WSTaskNoticeData
 from auto_mas_core.host.services import script_install
 from auto_mas_core.host.services_script_install_backup import ManagedInstallBackup
 from auto_mas_core.host.task_emulator_core import close_emulator
-from auto_mas_core.host.task_game import game_device_id, game_target_id
 from auto_mas_core.host.task_run_flow import point
 from auto_mas_core.host.utils import (
     LOG_TYPE_ERROR,
@@ -76,11 +75,8 @@ logger = get_logger("BAAH 调度器")
 class BAAHExpander(UserExpander[BAAHConfig]):
     """持有整轮安装目录锁，在宿主选定的设备逐个执行账号。"""
 
-    # 原生专项先检查程序路径与绑定，再申请游戏实例。
-    defer_game_session = True
-
-    def __init__(self, script, config):
-        super().__init__(script, config)
+    def __init__(self, script, config, *, device=None):
+        super().__init__(script, config, device=device)
         self._installation_ready = False
         self._install_access = ExitStack()
         self._directory_lock = None
@@ -91,12 +87,6 @@ class BAAHExpander(UserExpander[BAAHConfig]):
 
     async def check(self) -> str | None:
         script_config = self.script_config
-        if game_target_id(script_config) == "-" or game_device_id(script_config) in [
-            "",
-            "-",
-        ]:
-            return "未完成模拟器配置, 请检查托管配置中的模拟器设置！"
-
         ## 程序目录、配置目录与日志目录都由 BAAHPath 派生，只需校验它
         path = script_config.Script.BAAHPath
         if path is None:
@@ -111,7 +101,6 @@ class BAAHExpander(UserExpander[BAAHConfig]):
 
     async def prepare(self) -> None:
         self.begin_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        await self.select_game_session()
         await self._select_runnable_users()
         await self._prepare_script_update()
         self._installation_ready = True
@@ -132,8 +121,8 @@ class BAAHExpander(UserExpander[BAAHConfig]):
             users.set_order(order)
             await users.commit()
 
-    def build_worker(self, user, config):
-        worker = AutoProxyTask(self, user, config)
+    def build_worker(self, user, config, *, device=None):
+        worker = AutoProxyTask(self, user, config, device=device)
         self._report_entries[user.info.user_id] = worker.push_log
         return worker
 
