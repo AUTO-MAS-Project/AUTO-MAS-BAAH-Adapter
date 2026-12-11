@@ -37,7 +37,6 @@ from pathlib import Path
 from auto_mas_core import AutoProxyWorker
 from auto_mas_core.host.core import Notify, Publisher
 from auto_mas_core.host.core_notify_task_content import build_script_statistics_payload
-from auto_mas_core.host.core_ws import protocol
 from auto_mas_core.host.models_notification import LocalNotice
 from auto_mas_core.host.models_schema import HistoryWrite, WSTaskNoticeData
 from auto_mas_core.host.models_task import LogRecord
@@ -72,6 +71,7 @@ from .tools import (
 from .tools import push_log as _push_log
 
 logger = get_logger("BAAH 自动代理")
+_TASK_NOTICE = "task.notice"
 
 ## BAAH 日志行格式为「{版本} - {分:秒} - {级别} : {消息}」，例如：
 ##   2.4.13 - 24:19 - INFO : 执行任务EnterGame
@@ -282,7 +282,7 @@ class AutoProxyTask(AutoProxyWorker):
             logger.warning(f"未通过配置检查: {self.check_result}")
             await Publisher.send(
                 id=self.task_info.task_id,
-                type=protocol.TASK_NOTICE,
+                type=_TASK_NOTICE,
                 data=WSTaskNoticeData(
                     level="error",
                     message=f"账号 {self.user_info.name} 检查未通过: {self.check_result}",
@@ -445,7 +445,7 @@ class AutoProxyTask(AutoProxyWorker):
         logger.error(message)
         await Publisher.send(
             id=self.task_info.task_id,
-            type=protocol.TASK_NOTICE,
+            type=_TASK_NOTICE,
             data=WSTaskNoticeData(level="error", message=message),
         )
 
@@ -634,7 +634,7 @@ class AutoProxyTask(AutoProxyWorker):
             logger.warning(f"账号: {self.cur_user_uid} - {error_message}")
             await Publisher.send(
                 id=self.task_info.task_id,
-                type=protocol.TASK_NOTICE,
+                type=_TASK_NOTICE,
                 data=WSTaskNoticeData(level="error", message=error_message),
             )
         else:
@@ -643,7 +643,7 @@ class AutoProxyTask(AutoProxyWorker):
             )
             await Publisher.send(
                 id=self.task_info.task_id,
-                type=protocol.TASK_NOTICE,
+                type=_TASK_NOTICE,
                 data=WSTaskNoticeData(level="error", message=f"{error_message}: {e}"),
             )
 
@@ -804,7 +804,7 @@ class AutoProxyTask(AutoProxyWorker):
 
         await Publisher.send(
             id=self.task_info.task_id,
-            type=protocol.TASK_NOTICE,
+            type=_TASK_NOTICE,
             data=WSTaskNoticeData(level="error", message=f"BAAH 任务出现异常: {e}"),
         )
 
