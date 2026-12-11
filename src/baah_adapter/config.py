@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, tzinfo
 from pathlib import Path
 from typing import Annotated, Any, ClassVar, Literal
 
@@ -28,11 +29,9 @@ from auto_mas_core.host.models_config_shared import (
     AccountNameFields,
     AccountNotifyFields,
     AccountRunFields,
-    _tag_notes,
-    _tag_proxy,
-    _tag_remained_days,
     none_as,
 )
+from auto_mas_core.host.utils import UTC4
 from pydantic import (
     Field,
     SerializationInfo,
@@ -44,6 +43,45 @@ BAAHInstallPath = Annotated[
     Path | None,
     path_policy(kind="file", extensions=(".exe",), blocked_dirs=STANDARD_BLOCKED_DIRS),
 ]
+
+
+def _tag_proxy(config: Any, label: str = "日常", tz: tzinfo = UTC4) -> dict[str, str]:
+    if (
+        config.Data.LastProxyDate.astimezone(tz).date() == datetime.now(tz=tz).date()
+        and config.Data.ProxyTimes > 0
+    ):
+        return {"text": f"{label}：已代理{config.Data.ProxyTimes}次", "color": "green"}
+    return {"text": f"{label}：未代理", "color": "orange"}
+
+
+def _tag_remained_days(config: Any) -> dict[str, str]:
+    remained_day = config.Info.RemainedDay
+    if remained_day == -1:
+        tag_color = "default"
+    elif remained_day == 0:
+        tag_color = "red"
+    elif remained_day <= 3:
+        tag_color = "orange"
+    elif remained_day <= 7:
+        tag_color = "yellow"
+    elif remained_day <= 30:
+        tag_color = "blue"
+    else:
+        tag_color = "green"
+    return {
+        "text": (
+            f"剩余天数：{remained_day}天" if remained_day >= 0 else "剩余天数：无期限"
+        ),
+        "color": tag_color,
+    }
+
+
+def _tag_notes(config: Any) -> dict[str, str]:
+    notes = config.Info.Notes
+    return {
+        "text": f"备注：{notes}" if len(notes) <= 20 else f"备注：{notes[:20]}...",
+        "color": "default",
+    }
 
 
 class BAAHUserConfig(UserEntry):

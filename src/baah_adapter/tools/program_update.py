@@ -4,6 +4,7 @@
 
 import asyncio
 import hashlib
+import re
 import shutil
 import tempfile
 import threading
@@ -132,13 +133,36 @@ async def request_release(channel: str) -> dict:
     return max(candidates, key=lambda item: item[0])[1]
 
 
+def _normalize_member_name(name: str) -> str:
+    text = name.replace("\\", "/")
+    parts = text.rstrip("/").split("/")
+    reserved = {
+        "CON",
+        "PRN",
+        "AUX",
+        "NUL",
+        *(f"COM{i}" for i in range(1, 10)),
+        *(f"LPT{i}" for i in range(1, 10)),
+    }
+    if not parts or any(
+        not p
+        or p in {".", ".."}
+        or p.endswith((".", " "))
+        or re.search(r'[<>:"|?*\x00-\x1f]', p)
+        or p.split(".")[0].upper() in reserved
+        for p in parts
+    ):
+        raise ValueError("更新包包含非法路径")
+    return "/".join(parts)
+
+
 def verify_package(
     archive: Path, size: int, digest: str, cancelled: threading.Event
 ) -> None:
     script_install.verify_archive(archive, size, digest, cancelled)
     with zipfile.ZipFile(archive) as package:
         names = {
-            script_install._member_name(item.filename).casefold()
+            _normalize_member_name(item.filename).casefold()
             for item in package.infolist()
         }
         if "baah.exe" not in names:

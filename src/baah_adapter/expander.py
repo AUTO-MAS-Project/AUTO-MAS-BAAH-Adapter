@@ -39,7 +39,6 @@ from auto_mas_core.host.core_script_update import (
     run_script_update_with_safe_fallback,
 )
 from auto_mas_core.host.core_script_update_recovery import DownloadRetryFailed
-from auto_mas_core.host.core_ws import protocol
 from auto_mas_core.host.models_notification_report import (
     TaskResultReport,
     UserReportText,
@@ -71,6 +70,7 @@ from .tools.managed_recovery import (
 )
 
 logger = get_logger("BAAH 调度器")
+_TASK_NOTICE = "task.notice"
 
 
 class BAAHExpander(UserExpander[BAAHConfig]):
@@ -340,7 +340,7 @@ class BAAHExpander(UserExpander[BAAHConfig]):
                 logger.opt(exception=True).warning(f"推送代理结果时出现异常: {error}")
                 await Publisher.send(
                     id=self.task_info.task_id,
-                    type=protocol.TASK_NOTICE,
+                    type=_TASK_NOTICE,
                     data=WSTaskNoticeData(
                         level="error", message=f"推送代理结果时出现异常: {error}"
                     ),
@@ -357,6 +357,6 @@ class BAAHExpander(UserExpander[BAAHConfig]):
         await super().on_crash(exc)
         await Publisher.send(
             id=self.task_info.task_id,
-            type=protocol.TASK_NOTICE,
+            type=_TASK_NOTICE,
             data=WSTaskNoticeData(level="error", message=f"BAAH 任务出现异常: {exc}"),
         )
