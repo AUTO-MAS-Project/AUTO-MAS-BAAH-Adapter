@@ -107,8 +107,8 @@ class AutoProxyTask(AutoProxyWorker):
         "failure": compile_log_signs("运行出错:|Error occurred:"),
     }
 
-    def __init__(self, expander, user, config: BAAHUserConfig):
-        super().__init__(expander, user, config)
+    def __init__(self, expander, user, config: BAAHUserConfig, *, device=None):
+        super().__init__(expander, user, config, device=device)
         self.script_config = expander.script_config
         self.cur_user_uid = uuid.UUID(user.info.user_id)
         self.push_log: list[log_box.LogEntry] = []
@@ -177,6 +177,11 @@ class AutoProxyTask(AutoProxyWorker):
 
     async def _check_installation(self) -> str:
         """校验 BAAH 运行所需的路径与账号配置"""
+
+        # 宿主对绑定不完整的账号传 None；由实际运行账号检查，允许账号独立选择游戏。
+        if self.emulator is None:
+            await self.user_info.set_state(status="异常")
+            return "未完成模拟器配置, 请检查当前账号的游戏与设备绑定！"
 
         if not self.baah_path.is_file():
             await self.user_info.set_state(status="异常")
@@ -330,9 +335,6 @@ class AutoProxyTask(AutoProxyWorker):
         在这里等它就绪，避免占用 BAAH 自身的等待窗口。
         """
 
-        if self.emulator is None:
-            return True
-
         await self.script_info.set_log("正在启动模拟器")
         ## 状态必须落在后端既有枚举（等待/运行/完成/异常）里：调度台与前端
         ## 都用 `=== '运行'` 判断任务是否在跑，自造后缀会让这些比较全部失效
@@ -340,8 +342,9 @@ class AutoProxyTask(AutoProxyWorker):
 
         try:
             with operation(self, "start_game"):
+                # [即将移除][兼容旧专项] 仅转发显式传入的 handle，不申请或释放设备。
                 device_info = await self.emulator.open(
-                    str(game_device_id(self.script_config))
+                    str(game_device_id(self.cur_user_config, device=self.device))
                 )
         except Exception as e:
             logger.opt(exception=True).warning(f"启动模拟器失败: {e}")

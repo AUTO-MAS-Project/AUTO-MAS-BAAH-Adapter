@@ -9,9 +9,8 @@ from .expander import BAAHExpander
 from .tools.restore_service import RESTORE_POOLS
 
 router = APIRouter()
-router.include_router(config_router, prefix="/api/scripts/baah", tags=["脚本管理"])
 router.include_router(
-    config_router, prefix="/api/plugin/baah_adapter", include_in_schema=False
+    config_router, prefix="/api/plugin/baah_adapter", tags=["脚本管理"]
 )
 
 
@@ -24,6 +23,5 @@ class BAAHAdapter(ScriptAdapterPlugin):
         expander_class=BAAHExpander,
         supported_modes=(TaskMode.AUTO_PROXY,),
         activity_game="bluearchive",
-        game_kinds=("emulator",),
         restore_pools=tuple(RESTORE_POOLS),
     )
