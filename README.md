@@ -1,8 +1,8 @@
 <!-- auto-mas:i18n
 {
-  "display_name_i18n": {"zh_CN":"BAAH 专项","en":"BAAH adapter","ja":"BAAH アダプター"},
-  "description_i18n": {"zh_CN":"在 AUTO-MAS 中管理 BAAH 托管与账号。","en":"Manage BAAH instances and accounts in AUTO-MAS.","ja":"AUTO-MAS で BAAH の実行設定とアカウントを管理します。"},
-  "tags_i18n": {"zh_CN":["蔚蓝档案","脚本适配"],"en":["Blue Archive","Script adapter"],"ja":["ブルーアーカイブ","スクリプト"]}
+  "display_name_i18n": {"zh_TW":"BAAH 專項","zh_CN":"BAAH 专项","en":"BAAH adapter","ja":"BAAH アダプター"},
+  "description_i18n": {"zh_TW":"在 AUTO-MAS 中管理 BAAH 託管與帳號。","zh_CN":"在 AUTO-MAS 中管理 BAAH 托管与账号。","en":"Manage BAAH instances and accounts in AUTO-MAS.","ja":"AUTO-MAS で BAAH の実行設定とアカウントを管理します。"},
+  "tags_i18n": {"zh_TW":["蔚藍檔案","腳本轉接"],"zh_CN":["蔚蓝档案","脚本适配"],"en":["Blue Archive","Script adapter"],"ja":["ブルーアーカイブ","スクリプト"]}
 }
 -->
 
