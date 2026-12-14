@@ -30,7 +30,7 @@
 - 编辑界面退出（前端 ensure）：``mas`` 归档 MAS 编辑页字段侧车终态。
 
 BAAH 与其它专项的根本差异：**MAS 账号通过 BAAH 侧的 JSON 文件名绑定配置**（
-``Info.ConfigName``），MAS 不持有配置本体；用户在 BAAH jsoneditor 里改坏/
+``info.config_name``），MAS 不持有配置本体；用户在 BAAH jsoneditor 里改坏/
 误删配置后 MAS 侧无从找回——native 池是本专项的核心价值。池 key 恒为
 ``native``，**目标文件按当前账号 ConfigName 动态解析**（配置名可改可
 不存在），归档内以 ``{config_name}.json`` 保存；缺失（未创建/被误删）
@@ -80,7 +80,12 @@ def read_overlay_values(config) -> dict:
 
     values: dict = {}
     for key in _OVERLAY_INFO_KEYS:
-        if (value := getattr(config.Info, key)) is not None:
+        if (
+            value := getattr(
+                config.info,
+                {"ConfigName": "config_name", "IfQuickConfig": "if_quick_config"}[key],
+            )
+        ) is not None:
             values[key] = value
     return values
 

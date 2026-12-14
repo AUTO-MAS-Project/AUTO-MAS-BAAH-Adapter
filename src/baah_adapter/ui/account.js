@@ -3,17 +3,6 @@ var __AUTO_MAS_PLUGIN_MODULE__ = (function () {
   const { defineComponent, h, ref, reactive, computed, watch, onMounted } = vue
   const TextArea = antd.Textarea || antd.Input.TextArea
 
-  function readTags(encoded) {
-    if (!encoded) return []
-    try {
-      const value = JSON.parse(encoded)
-      return Array.isArray(value) ? value : []
-    } catch {
-      // 旧版 Info.Tag 也可能是生成标签失败的错误文本。
-      return []
-    }
-  }
-
   function formatProxyDate(date) {
     if (!date) return ''
     // 代理按东四区游戏日结算；不同系统时区均展示同一个日期。
@@ -36,29 +25,28 @@ var __AUTO_MAS_PLUGIN_MODULE__ = (function () {
       let optionsVersion = 0
 
       const draft = reactive({
-        Name: '',
-        Status: true,
-        RemainedDay: -1,
-        Notes: '',
-        ConfigName: '',
-        ActivityLineType: 'CN',
+        name: '',
+        enabled: true,
+        remained_day: -1,
+        notes: '',
+        config_name: '',
+        activity_line_type: 'CN',
       })
 
       const disabled = computed(() => updating.value || panel.locked.value || panel.busy.value)
-      const infoValues = computed(() => panel.values.value.Info || {})
+      const infoValues = computed(() => panel.values.value.info || {})
       const dataValues = computed(() => panel.values.value.Data || {})
-      const tags = computed(() => readTags(infoValues.value.Tag))
       const lastProxyDate = computed(() => formatProxyDate(dataValues.value.LastProxyDate || ''))
       const proxyTimes = computed(() => String(dataValues.value.ProxyTimes ?? 0))
 
       function syncDraft() {
         const info = infoValues.value
-        draft.Name = info.Name ?? ''
-        draft.Status = Boolean(info.Status)
-        draft.RemainedDay = info.RemainedDay ?? -1
-        draft.Notes = info.Notes ?? ''
-        draft.ConfigName = info.ConfigName ?? ''
-        draft.ActivityLineType = info.ActivityLineType ?? 'CN'
+        draft.name = info.name ?? ''
+        draft.enabled = Boolean(info.enabled)
+        draft.remained_day = info.remained_day ?? -1
+        draft.notes = info.notes ?? ''
+        draft.config_name = info.config_name ?? ''
+        draft.activity_line_type = info.activity_line_type ?? 'CN'
       }
 
       watch([infoValues, () => panel.configRevision.value], syncDraft, {
@@ -95,22 +83,22 @@ var __AUTO_MAS_PLUGIN_MODULE__ = (function () {
       async function saveField(field, rawValue) {
         const info = infoValues.value
         let value = rawValue
-        if (field === 'Name') {
+        if (field === 'name') {
           if (!String(value ?? '').trim()) {
-            draft.Name = info.Name ?? ''
+            draft.name = info.name ?? ''
             return
           }
-        } else if (field === 'Status') {
+        } else if (field === 'enabled') {
           value = Boolean(value)
-        } else if (field === 'RemainedDay') {
+        } else if (field === 'remained_day') {
           value = value === '' || value === null || value === undefined ? -1 : Number(value)
           if (Number.isNaN(value) || value < -1 || value > 9999) {
-            draft.RemainedDay = info.RemainedDay ?? -1
+            draft.remained_day = info.remained_day ?? -1
             return
           }
-        } else if (field === 'ConfigName') {
+        } else if (field === 'config_name') {
           if (!configOptions.value.some(item => item.value === value)) {
-            draft.ConfigName = info.ConfigName ?? ''
+            draft.config_name = info.config_name ?? ''
             return
           }
         }
@@ -119,7 +107,7 @@ var __AUTO_MAS_PLUGIN_MODULE__ = (function () {
         updating.value = true
         errorMsg.value = ''
         try {
-          const result = await panel.saveConfig([{ group: 'Info', field, value }])
+          const result = await panel.saveConfig([{ group: 'info', field, value }])
           if (!result.ok) throw new Error(result.message)
         } catch (error) {
           syncDraft()
@@ -153,17 +141,17 @@ var __AUTO_MAS_PLUGIN_MODULE__ = (function () {
       return () => {
         const t = panel.t
         const statusOptions = [
-          { value: true, label: t('Info.Status.options.on') },
-          { value: false, label: t('Info.Status.options.off') },
+          { value: true, label: t('info.enabled.options.on') },
+          { value: false, label: t('info.enabled.options.off') },
         ]
         const activityOptions = [
-          { value: 'CN', label: t('Info.ActivityLineType.options.CN') },
-          { value: 'JP', label: t('Info.ActivityLineType.options.JP') },
-          { value: 'Globle', label: t('Info.ActivityLineType.options.Globle') },
+          { value: 'CN', label: t('info.activity_line_type.options.CN') },
+          { value: 'JP', label: t('info.activity_line_type.options.JP') },
+          { value: 'Globle', label: t('info.activity_line_type.options.Globle') },
         ]
         const configSelectOptions =
-          draft.ConfigName && !configOptions.value.some(item => item.value === draft.ConfigName)
-            ? [{ label: draft.ConfigName, value: draft.ConfigName }, ...configOptions.value]
+          draft.config_name && !configOptions.value.some(item => item.value === draft.config_name)
+            ? [{ label: draft.config_name, value: draft.config_name }, ...configOptions.value]
             : configOptions.value
 
         return h('div', { class: 'baah-account-panel' }, [
@@ -197,18 +185,18 @@ var __AUTO_MAS_PLUGIN_MODULE__ = (function () {
                                 default: () =>
                                   h(
                                     antd.FormItem,
-                                    { label: t('Info.Name.label'), required: true },
+                                    { label: t('info.name.label'), required: true },
                                     {
                                       default: () =>
                                         h(antd.Input, {
                                           size: 'large',
-                                          value: draft.Name,
+                                          value: draft.name,
                                           disabled: disabled.value,
                                           'onUpdate:value': v => {
-                                            draft.Name = v
+                                            draft.name = v
                                           },
-                                          onBlur: () => void saveField('Name', draft.Name),
-                                          onPressEnter: () => void saveField('Name', draft.Name),
+                                          onBlur: () => void saveField('name', draft.name),
+                                          onPressEnter: () => void saveField('name', draft.name),
                                         }),
                                     }
                                   ),
@@ -221,17 +209,17 @@ var __AUTO_MAS_PLUGIN_MODULE__ = (function () {
                                 default: () =>
                                   h(
                                     antd.FormItem,
-                                    { label: t('Info.Status.label') },
+                                    { label: t('info.enabled.label') },
                                     {
                                       default: () =>
                                         h(antd.Select, {
                                           size: 'large',
-                                          value: draft.Status,
+                                          value: draft.enabled,
                                           disabled: disabled.value,
                                           options: statusOptions,
                                           onChange: v => {
-                                            draft.Status = v
-                                            void saveField('Status', v)
+                                            draft.enabled = v
+                                            void saveField('enabled', v)
                                           },
                                         }),
                                     }
@@ -245,7 +233,7 @@ var __AUTO_MAS_PLUGIN_MODULE__ = (function () {
                                 default: () =>
                                   h(
                                     antd.FormItem,
-                                    { label: t('Info.RemainedDay.label') },
+                                    { label: t('info.remained_day.label') },
                                     {
                                       default: () =>
                                         h(antd.InputNumber, {
@@ -253,12 +241,12 @@ var __AUTO_MAS_PLUGIN_MODULE__ = (function () {
                                           class: 'baah-full-width',
                                           min: -1,
                                           max: 9999,
-                                          value: draft.RemainedDay,
+                                          value: draft.remained_day,
                                           disabled: disabled.value,
                                           'onUpdate:value': v => {
-                                            draft.RemainedDay = v
+                                            draft.remained_day = v
                                           },
-                                          onChange: v => void saveField('RemainedDay', v),
+                                          onChange: v => void saveField('remained_day', v),
                                         }),
                                     }
                                   ),
@@ -271,17 +259,17 @@ var __AUTO_MAS_PLUGIN_MODULE__ = (function () {
                                 default: () =>
                                   h(
                                     antd.FormItem,
-                                    { label: t('Info.Notes.label') },
+                                    { label: t('info.notes.label') },
                                     {
                                       default: () =>
                                         h(TextArea, {
                                           rows: 2,
-                                          value: draft.Notes,
+                                          value: draft.notes,
                                           disabled: disabled.value,
                                           'onUpdate:value': v => {
-                                            draft.Notes = v
+                                            draft.notes = v
                                           },
-                                          onBlur: () => void saveField('Notes', draft.Notes),
+                                          onBlur: () => void saveField('notes', draft.notes),
                                         }),
                                     }
                                   ),
@@ -292,7 +280,7 @@ var __AUTO_MAS_PLUGIN_MODULE__ = (function () {
                       ),
                       h(
                         antd.FormItem,
-                        { label: t('Info.ConfigName.label'), class: 'baah-config-item' },
+                        { label: t('info.config_name.label'), class: 'baah-config-item' },
                         {
                           default: () => [
                             h('div', { class: 'baah-config-choose' }, [
@@ -301,15 +289,15 @@ var __AUTO_MAS_PLUGIN_MODULE__ = (function () {
                                 class: 'baah-config-select',
                                 showSearch: true,
                                 placeholder: t('panel.configPlaceholder'),
-                                value: draft.ConfigName || undefined,
+                                value: draft.config_name || undefined,
                                 disabled: disabled.value,
                                 options: configSelectOptions,
                                 onDropdownVisibleChange: open => {
                                   if (open) void refreshNames()
                                 },
                                 onChange: v => {
-                                  draft.ConfigName = v ?? ''
-                                  void saveField('ConfigName', draft.ConfigName)
+                                  draft.config_name = v ?? ''
+                                  void saveField('config_name', draft.config_name)
                                 },
                               }),
                               h(
@@ -324,19 +312,6 @@ var __AUTO_MAS_PLUGIN_MODULE__ = (function () {
                               ),
                             ]),
                             h('div', { class: 'baah-hint' }, t('panel.templateHint')),
-                            tags.value.length > 0
-                              ? h(
-                                  'div',
-                                  { class: 'baah-tags', 'aria-live': 'polite' },
-                                  tags.value.map((tag, idx) =>
-                                    h(
-                                      antd.Tag,
-                                      { key: idx, color: tag.color || undefined },
-                                      { default: () => tag.text }
-                                    )
-                                  )
-                                )
-                              : null,
                             h('div', { class: 'baah-hint' }, t('panel.sourceHint')),
                           ],
                         }
@@ -396,19 +371,19 @@ var __AUTO_MAS_PLUGIN_MODULE__ = (function () {
                                   h(
                                     antd.FormItem,
                                     {
-                                      label: t('Info.ActivityLineType.label'),
-                                      extra: t('Info.ActivityLineType.tip'),
+                                      label: t('info.activity_line_type.label'),
+                                      extra: t('info.activity_line_type.tip'),
                                     },
                                     {
                                       default: () =>
                                         h(antd.Select, {
                                           size: 'large',
-                                          value: draft.ActivityLineType,
+                                          value: draft.activity_line_type,
                                           disabled: disabled.value,
                                           options: activityOptions,
                                           onChange: v => {
-                                            draft.ActivityLineType = v
-                                            void saveField('ActivityLineType', v)
+                                            draft.activity_line_type = v
+                                            void saveField('activity_line_type', v)
                                           },
                                         }),
                                     }

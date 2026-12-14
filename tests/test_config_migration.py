@@ -15,6 +15,7 @@ async def test_legacy_users_survive_save_reload_and_export():
         "order": [{"uid": str(uid), "type": "BAAHUserConfig"} for uid in accounts],
         "data": {
             str(uid): {
+                "info": {"mode": "shared"},
                 "Info": {
                     "Name": f"账号{index}",
                     "ConfigName": "共享文件",
@@ -43,20 +44,26 @@ async def test_legacy_users_survive_save_reload_and_export():
     assert script.info.name == "旧托管"
     assert list(script.users.keys()) == accounts
     first = script.users[accounts[0]]
+    assert first.info.mode == "native"
     assert first.info.enabled and first.info.name == "账号0"
     assert first.info.config_path == str(
         Config.data_path / str(script_id) / str(accounts[0])
     )
     assert (
-        first.Info.ConfigName == "共享文件" and first.Info.ActivityLineType == "Globle"
+        first.info.config_name == "共享文件"
+        and first.info.activity_line_type == "Globle"
     )
     assert (
-        first.Data.ProxyTimes == 3 and first.Notify.ToAddress == "baah@example.invalid"
+        first.Data.ProxyTimes == 3 and first.notify.to_address == "baah@example.invalid"
     )
     assert first.Data.LastProxyDate.isoformat() == "2026-11-05T01:00:00+04:00"
-    first.Info.ConfigName = "另一份配置"
+    first.info.config_name = "另一份配置"
     await first.commit()
 
+    assert (
+        first.model_dump(context={"audience": "api"})["info"]["config_name"]
+        == "另一份配置"
+    )
     assert "users" in script.model_dump(context={"audience": "api"})
     document = scripts.model_dump(context={"audience": "persist"})
     stored = document["data"][str(script_id)]["UserData"]
@@ -64,4 +71,4 @@ async def test_legacy_users_survive_save_reload_and_export():
     assert stored["data"][str(accounts[0])]["Info"]["ConfigName"] == "另一份配置"
     restored = ConfigCollection.build([BAAHConfig], payload=document)
     await restored.activate()
-    assert restored[script_id].users[accounts[1]].Info.ConfigName == "共享文件"
+    assert restored[script_id].users[accounts[1]].info.config_name == "共享文件"

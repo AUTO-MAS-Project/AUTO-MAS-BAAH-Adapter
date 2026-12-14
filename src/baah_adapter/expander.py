@@ -83,7 +83,7 @@ class BAAHExpander(UserExpander[BAAHConfig]):
         self._report_entries: dict[str, list[log_box.LogEntry]] = {}
 
     def can_run_user(self, entry) -> bool:
-        return super().can_run_user(entry) and entry.Info.RemainedDay != 0
+        return super().can_run_user(entry) and entry.info.remained_day != 0
 
     async def check(self) -> str | None:
         script_config = self.script_config

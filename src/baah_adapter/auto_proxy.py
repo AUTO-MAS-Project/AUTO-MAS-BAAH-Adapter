@@ -156,7 +156,7 @@ class AutoProxyTask(AutoProxyWorker):
     async def _resolve_effective_config_name(self) -> str:
         """决定本次运行使用哪份 BAAH 配置文件。
 
-        只看账号配置里的 ``Info.ConfigName``：活动相关的那份「换配置文件」逻辑已经
+        只看账号配置里的 ``info.config_name``：活动相关的那份「换配置文件」逻辑已经
         拆掉，用哪份配置不再随时间变化。
 
         Returns:
@@ -171,7 +171,7 @@ class AutoProxyTask(AutoProxyWorker):
 
         ## or "" 兜住 None：str(None) 会得到 "None"，被当成配置名去找 None.json
         self.effective_config_name = resolve_config_name(
-            str(self.user_config.Info.ConfigName or "")
+            str(self.user_config.info.config_name or "")
         )
         return self.effective_config_name
 
@@ -691,10 +691,10 @@ class AutoProxyTask(AutoProxyWorker):
             ## 不更新的话账号标签会一直停在「任务：未代理」、剩余天数也不减
             if (
                 self.user_config.Data.ProxyTimes == 0
-                and self.user_config.Info.RemainedDay != -1
+                and self.user_config.info.remained_day != -1
             ):
-                self.user_config.Info.RemainedDay = (
-                    self.user_config.Info.RemainedDay - 1
+                self.user_config.info.remained_day = (
+                    self.user_config.info.remained_day - 1
                 )
                 await self.user_config.commit()
             self.user_config.Data.ProxyTimes = self.user_config.Data.ProxyTimes + 1
