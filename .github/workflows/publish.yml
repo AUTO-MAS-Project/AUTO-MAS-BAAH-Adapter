@@ -85,7 +85,7 @@ jobs:
           ref: e1c5d21af21e1b1a183a47beda6f652f3d9dc5e0
           path: test-host
           persist-credentials: false
-      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
         if: github.event_name == 'pull_request'
         with:
           version: "0.13.13"
@@ -111,7 +111,7 @@ jobs:
   publish:
     name: 发布到 PyPI
     needs: [build, mas-plugin-compliance-release]
-    if: github.repository == 'AUTO-MAS-Project/AUTO-MAS-BAAH-Adapter' && github.event_name == 'push' && github.ref_type == 'tag'
+    if: github.repository_owner_id == '231444168' && github.repository_id == '1475743774' && github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -132,7 +132,7 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       contents: read
-    uses: AUTO-MAS-Project/AUTO-MAS/.github/workflows/plugin-compliance-wheel-reusable.yml@e1c5d21af21e1b1a183a47beda6f652f3d9dc5e0
+    uses: AUTO-MAS-Project/AUTO-MAS/.github/workflows/plugin-compliance-wheel-reusable.yml@e1c5d21af21e1b1a183a47beda6f652f3d9dc5e0 # SDK 5.10.0b2.dev1
     with:
       wheel_artifact_name: python-distributions
       expected_wheels: 1
@@ -147,7 +147,7 @@ jobs:
     if: github.event_name == 'push' && github.ref_type == 'tag'
     permissions:
       contents: read
-    uses: AUTO-MAS-Project/AUTO-MAS/.github/workflows/plugin-compliance-wheel-reusable.yml@e1c5d21af21e1b1a183a47beda6f652f3d9dc5e0
+    uses: AUTO-MAS-Project/AUTO-MAS/.github/workflows/plugin-compliance-wheel-reusable.yml@e1c5d21af21e1b1a183a47beda6f652f3d9dc5e0 # SDK 5.10.0b2.dev1
     with:
       wheel_artifact_name: python-distributions
       expected_wheels: 1
