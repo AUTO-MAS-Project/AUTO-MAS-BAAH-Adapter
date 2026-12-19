@@ -126,13 +126,13 @@ async def test_restore_native_snapshot_uses_current_binding(tmp_path, monkeypatc
     assert snapshot["created"]
 
     original.write_bytes(original_edit)
-    user.Info.ConfigName = "current"
+    user.info.config_name = "current"
     await user.commit()
     await service.restore("native", snapshot["time"])
 
     assert original.read_bytes() == original_edit
     assert current.read_bytes() == snapshot_contents
-    assert user.Info.ConfigName == "current"
+    assert user.info.config_name == "current"
 
     newest = (await service.list("native"))[0]["time"]
     assert newest != snapshot["time"]

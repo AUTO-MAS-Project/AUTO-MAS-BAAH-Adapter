@@ -83,6 +83,7 @@ async def create_baah_recommended_config_api(
     tags=["BAAH"],
     summary="获取 BAAH 配置文件名列表",
     response_model=ComboBoxOut,
+    operation_id="get_baah_config_names_api_api_scripts_baah_config_names_get",
     openapi_extra={"x-auto-mas-mcp": True},
     status_code=200,
 )

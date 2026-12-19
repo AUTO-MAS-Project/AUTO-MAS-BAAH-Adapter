@@ -77,7 +77,7 @@ def _config_name(ctx: _utils_config_restore.RestoreContext) -> str:
     """当前账号的 BAAH 配置文件名（未填时抛错，由服务层转 400）。"""
 
     name = str(
-        ctx.script_config.users[uuid.UUID(ctx.user_id)].Info.ConfigName or ""
+        ctx.script_config.users[uuid.UUID(ctx.user_id)].info.config_name or ""
     ).strip()
     if not name:
         raise ValueError("当前账号未填写 BAAH 配置文件名，请先在账号配置中填写")

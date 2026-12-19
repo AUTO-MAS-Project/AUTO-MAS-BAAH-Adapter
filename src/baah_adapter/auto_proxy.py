@@ -56,6 +56,7 @@ from auto_mas_core.host.utils import (
 )
 
 from .config import BAAHUserConfig
+from .history import FailureReplay, save_history
 from .tools import (
     CONFIG_DIR_NAME,
     LOG_DIR_RELATIVE,
@@ -107,9 +108,10 @@ class AutoProxyTask(AutoProxyWorker):
         "failure": compile_log_signs("运行出错:|Error occurred:"),
     }
 
-    def __init__(self, expander, user, config: BAAHUserConfig):
-        super().__init__(expander, user, config)
+    def __init__(self, expander, user, config: BAAHUserConfig, *, device=None):
+        super().__init__(expander, user, config, device=device)
         self.script_config = expander.script_config
+        self._replay = FailureReplay()
         self.cur_user_uid = uuid.UUID(user.info.user_id)
         self.push_log: list[log_box.LogEntry] = []
         self._previous_log_time = None
@@ -156,7 +158,7 @@ class AutoProxyTask(AutoProxyWorker):
     async def _resolve_effective_config_name(self) -> str:
         """决定本次运行使用哪份 BAAH 配置文件。
 
-        只看账号配置里的 ``Info.ConfigName``：活动相关的那份「换配置文件」逻辑已经
+        只看账号配置里的 ``info.config_name``：活动相关的那份「换配置文件」逻辑已经
         拆掉，用哪份配置不再随时间变化。
 
         Returns:
@@ -171,12 +173,17 @@ class AutoProxyTask(AutoProxyWorker):
 
         ## or "" 兜住 None：str(None) 会得到 "None"，被当成配置名去找 None.json
         self.effective_config_name = resolve_config_name(
-            str(self.user_config.Info.ConfigName or "")
+            str(self.user_config.info.config_name or "")
         )
         return self.effective_config_name
 
     async def _check_installation(self) -> str:
         """校验 BAAH 运行所需的路径与账号配置"""
+
+        # 宿主对绑定不完整的账号传 None；由实际运行账号检查，允许账号独立选择游戏。
+        if self.emulator is None:
+            await self.user_info.set_state(status="异常")
+            return "未完成模拟器配置, 请检查当前账号的游戏与设备绑定！"
 
         if not self.baah_path.is_file():
             await self.user_info.set_state(status="异常")
@@ -298,6 +305,8 @@ class AutoProxyTask(AutoProxyWorker):
             if self.run_complete:
                 break
             begin_attempt(self, i + 1)
+            self._replay.started = False
+            self._last_attempt = i + 1 == self.script_config.Run.RunTimesLimit
 
             logger.info(
                 f"账号 {self.user_info.name} - 尝试次数: {i + 1}/{self.script_config.Run.RunTimesLimit}"
@@ -330,9 +339,6 @@ class AutoProxyTask(AutoProxyWorker):
         在这里等它就绪，避免占用 BAAH 自身的等待窗口。
         """
 
-        if self.emulator is None:
-            return True
-
         await self.script_info.set_log("正在启动模拟器")
         ## 状态必须落在后端既有枚举（等待/运行/完成/异常）里：调度台与前端
         ## 都用 `=== '运行'` 判断任务是否在跑，自造后缀会让这些比较全部失效
@@ -340,8 +346,9 @@ class AutoProxyTask(AutoProxyWorker):
 
         try:
             with operation(self, "start_game"):
+                # [即将移除][兼容旧专项] 仅转发显式传入的 handle，不申请或释放设备。
                 device_info = await self.emulator.open(
-                    str(game_device_id(self.script_config))
+                    str(game_device_id(self.cur_user_config, device=self.device))
                 )
         except Exception as e:
             logger.opt(exception=True).warning(f"启动模拟器失败: {e}")
@@ -464,6 +471,7 @@ class AutoProxyTask(AutoProxyWorker):
         try:
             with operation(self, "start_script"):
                 await self.process_manager.open_process(self.baah_path, config_name)
+                self._replay.started = True
         except Exception as e:
             logger.opt(exception=True).warning(f"启动 BAAH 进程失败: {e}")
             await self.handle_pre_script_error("启动 BAAH 进程失败", e)
@@ -528,7 +536,8 @@ class AutoProxyTask(AutoProxyWorker):
         else:
             point(self, "run", state="failed", key=self._log_result_key)
 
-        await self.kill_managed_process()
+        async with self._replay_before_stop(final=self._last_attempt):
+            await self.kill_managed_process()
         await asyncio.sleep(_PROCESS_EXIT_WAIT_SECONDS)
 
     async def _wait_process_exit(self) -> None:
@@ -650,7 +659,8 @@ class AutoProxyTask(AutoProxyWorker):
         await self.cur_user_log.set_state(content=[f"{error_message}, 无日志记录"])
         await self.cur_user_log.set_state(status=error_message)
 
-        await self.kill_managed_process()
+        async with self._replay_before_stop(final=self._last_attempt):
+            await self.kill_managed_process()
 
         await Notify.send_notice(
             LocalNotice(
@@ -661,6 +671,16 @@ class AutoProxyTask(AutoProxyWorker):
             )
         )
 
+    def _replay_before_stop(self, *, final: bool = True):
+        return self._replay.before_stop(
+            failed=final
+            and self._replay.started
+            and self.cur_user_log.status != "Success!"
+            and not self.run_complete
+            and not self.stopped_manually
+            and self.script_config.Run.failure_replay_enabled
+        )
+
     async def finish(self):
         """运行结束后的收尾工作"""
 
@@ -668,18 +688,11 @@ class AutoProxyTask(AutoProxyWorker):
             await self.user_info.set_state(status="异常")
             return
 
-        self.expander.history.begin_user_history_capture(
-            self.script_info,
-            self.user_info,
-            failed=bool(self.user_info.log_record)
-            and not self.run_complete
-            and not self.stopped_manually,
-        )
-
         if self.log_monitor is not None:
             await self.log_monitor.stop()
 
-        await self.kill_managed_process()
+        async with self._replay_before_stop():
+            await self.kill_managed_process()
 
         await self._restore_managed_config()
 
@@ -688,10 +701,10 @@ class AutoProxyTask(AutoProxyWorker):
             ## 不更新的话账号标签会一直停在「任务：未代理」、剩余天数也不减
             if (
                 self.user_config.Data.ProxyTimes == 0
-                and self.user_config.Info.RemainedDay != -1
+                and self.user_config.info.remained_day != -1
             ):
-                self.user_config.Info.RemainedDay = (
-                    self.user_config.Info.RemainedDay - 1
+                self.user_config.info.remained_day = (
+                    self.user_config.info.remained_day - 1
                 )
                 await self.user_config.commit()
             self.user_config.Data.ProxyTimes = self.user_config.Data.ProxyTimes + 1
@@ -734,12 +747,9 @@ class AutoProxyTask(AutoProxyWorker):
             )
 
         if history_records:
-            await self.expander.history.save_user_history(
-                history_records,
-                script=self.script_info,
-                user=self.user_info,
-                log_warning=logger.opt(exception=True).warning,
-            )
+            if not self.stopped_manually:
+                self._replay.attach(history_records)
+            await save_history(history_records)
 
         await self._push_statistic()
 
@@ -788,7 +798,8 @@ class AutoProxyTask(AutoProxyWorker):
             logger.opt(exception=True).warning(f"停止日志监控失败: {stop_error}")
 
         try:
-            await self.kill_managed_process()
+            async with self._replay_before_stop():
+                await self.kill_managed_process()
         except Exception as kill_error:
             logger.opt(exception=True).warning(f"清理 BAAH 进程失败: {kill_error}")
 
