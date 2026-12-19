@@ -29,6 +29,7 @@
 """
 
 import asyncio
+import re
 import time
 import uuid
 from datetime import datetime
@@ -93,6 +94,21 @@ _PROCESS_EXIT_WAIT_SECONDS = 10
 ## 命中成功标记后留给 BAAH 自行收尾的宽限时间（秒）。
 ## BAAH 跑完还要执行自动退出与用户配置的 POST_COMMAND，立即强杀会把后置命令截断。
 _PROCESS_GRACE_SECONDS = 60
+
+
+_MANUAL_GAME_UPDATE = "检测到新版本，未开启游戏包体更新，请手动更新"
+_MANUAL_UPDATE_STATUS = f"BAAH 运行出错：{_MANUAL_GAME_UPDATE}"
+_FAILURE_LINE = re.compile(
+    r"(?:.*? - ERROR\s*:\s*)?(?:运行出错:|Error occurred:)\s*(.*)"
+)
+
+
+def _requires_manual_game_update(log: str) -> bool:
+    # 只认本轮 BAAH 顶层错误行，忽略先前异常的堆栈及转述错误的普通日志。
+    for line in reversed(log.splitlines()):
+        if match := _FAILURE_LINE.fullmatch(line.strip()):
+            return match[1].strip() == _MANUAL_GAME_UPDATE
+    return False
 
 
 class AutoProxyTask(AutoProxyWorker):
@@ -321,6 +337,8 @@ class AutoProxyTask(AutoProxyWorker):
             logger.warning(
                 f"账号: {self.cur_user_uid} - 代理任务异常: {self.cur_user_log.status}"
             )
+            if self.cur_user_log.status == _MANUAL_UPDATE_STATUS:
+                break
             await asyncio.sleep(3)
 
     async def _ensure_emulator_online(self) -> bool:
@@ -596,6 +614,8 @@ class AutoProxyTask(AutoProxyWorker):
             status, key = "脚本进程超时", "log_timeout"
         elif hit := match_log_signs(log, self.log_signs, key="failure"):
             status, key = "BAAH 运行出错", hit.key
+            if _requires_manual_game_update(log):
+                status = _MANUAL_UPDATE_STATUS
         elif (
             self.process_manager is not None and await self.process_manager.is_running()
         ):
@@ -741,9 +761,13 @@ class AutoProxyTask(AutoProxyWorker):
                 log_warning=logger.opt(exception=True).warning,
             )
 
-        await self._push_statistic()
+        await self._push_statistic(
+            manual_update=bool(
+                history_records and history_records[-1].message == _MANUAL_UPDATE_STATUS
+            )
+        )
 
-    async def _push_statistic(self) -> None:
+    async def _push_statistic(self, *, manual_update: bool) -> None:
         """推送本账号的统计信息通知。
 
         渠道由该账号的 ``Notify`` 配置决定（邮件 / Server 酱 / 自定义 Webhook），
@@ -755,7 +779,11 @@ class AutoProxyTask(AutoProxyWorker):
             "start_time": self.user_start_time.strftime("%Y-%m-%d %H:%M:%S"),
             "end_time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "user_result": (
-                "代理任务全部完成" if self.run_complete else self.user_info.status
+                "代理任务全部完成"
+                if self.run_complete
+                else _MANUAL_UPDATE_STATUS
+                if manual_update
+                else self.user_info.status
             ),
         }
         success_symbol = "√" if self.run_complete else "X"
