@@ -51,5 +51,7 @@
   "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.label": "Mirror 酱 CDK",
   "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.tip": "留空回退全局 Key",
   "plugins.baah_adapter.scripts.type.BAAH": "BAAH脚本",
-  "plugins.baah_adapter.scripts.create.typeDesc.BAAH": "碧蓝档案爱丽丝助手专项，自动完成每日任务与多实例（账号）管理"
+  "plugins.baah_adapter.scripts.create.typeDesc.BAAH": "碧蓝档案爱丽丝助手专项，自动完成每日任务与多实例（账号）管理",
+  "plugins.baah_adapter.script.config.Run.failure_replay_enabled.label": "OBS 失败回放",
+  "plugins.baah_adapter.script.config.Run.failure_replay_enabled.tip": "仅在本托管的账号最终失败时保存回放。需在工具箱中配置并启用「OBS 失败回放」。"
 }

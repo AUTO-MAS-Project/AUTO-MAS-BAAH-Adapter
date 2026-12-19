@@ -51,5 +51,7 @@
   "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.label": "Mirror 醬 CDK",
   "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.tip": "留空回退全域性 Key",
   "plugins.baah_adapter.scripts.type.BAAH": "BAAH腳本",
-  "plugins.baah_adapter.scripts.create.typeDesc.BAAH": "碧藍檔案愛麗絲助手專項，自動完成每日任務與多例項（帳號）管理"
+  "plugins.baah_adapter.scripts.create.typeDesc.BAAH": "碧藍檔案愛麗絲助手專項，自動完成每日任務與多例項（帳號）管理",
+  "plugins.baah_adapter.script.config.Run.failure_replay_enabled.label": "OBS 失敗重播",
+  "plugins.baah_adapter.script.config.Run.failure_replay_enabled.tip": "僅在此託管的帳號最終失敗時儲存重播。請先在工具箱中設定並啟用「OBS 失敗重播」。"
 }

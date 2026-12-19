@@ -56,6 +56,7 @@ from auto_mas_core.host.utils import (
 )
 
 from .config import BAAHUserConfig
+from .history import FailureReplay, save_history
 from .tools import (
     CONFIG_DIR_NAME,
     LOG_DIR_RELATIVE,
@@ -110,6 +111,7 @@ class AutoProxyTask(AutoProxyWorker):
     def __init__(self, expander, user, config: BAAHUserConfig, *, device=None):
         super().__init__(expander, user, config, device=device)
         self.script_config = expander.script_config
+        self._replay = FailureReplay()
         self.cur_user_uid = uuid.UUID(user.info.user_id)
         self.push_log: list[log_box.LogEntry] = []
         self._previous_log_time = None
@@ -303,6 +305,8 @@ class AutoProxyTask(AutoProxyWorker):
             if self.run_complete:
                 break
             begin_attempt(self, i + 1)
+            self._replay.started = False
+            self._last_attempt = i + 1 == self.script_config.Run.RunTimesLimit
 
             logger.info(
                 f"账号 {self.user_info.name} - 尝试次数: {i + 1}/{self.script_config.Run.RunTimesLimit}"
@@ -467,6 +471,7 @@ class AutoProxyTask(AutoProxyWorker):
         try:
             with operation(self, "start_script"):
                 await self.process_manager.open_process(self.baah_path, config_name)
+                self._replay.started = True
         except Exception as e:
             logger.opt(exception=True).warning(f"启动 BAAH 进程失败: {e}")
             await self.handle_pre_script_error("启动 BAAH 进程失败", e)
@@ -531,7 +536,8 @@ class AutoProxyTask(AutoProxyWorker):
         else:
             point(self, "run", state="failed", key=self._log_result_key)
 
-        await self.kill_managed_process()
+        async with self._replay_before_stop(final=self._last_attempt):
+            await self.kill_managed_process()
         await asyncio.sleep(_PROCESS_EXIT_WAIT_SECONDS)
 
     async def _wait_process_exit(self) -> None:
@@ -653,7 +659,8 @@ class AutoProxyTask(AutoProxyWorker):
         await self.cur_user_log.set_state(content=[f"{error_message}, 无日志记录"])
         await self.cur_user_log.set_state(status=error_message)
 
-        await self.kill_managed_process()
+        async with self._replay_before_stop(final=self._last_attempt):
+            await self.kill_managed_process()
 
         await Notify.send_notice(
             LocalNotice(
@@ -664,6 +671,15 @@ class AutoProxyTask(AutoProxyWorker):
             )
         )
 
+    def _replay_before_stop(self, *, final: bool = True):
+        return self._replay.before_stop(
+            failed=final
+            and self._replay.started
+            and not self.run_complete
+            and not self.stopped_manually
+            and self.script_config.Run.failure_replay_enabled
+        )
+
     async def finish(self):
         """运行结束后的收尾工作"""
 
@@ -671,18 +687,11 @@ class AutoProxyTask(AutoProxyWorker):
             await self.user_info.set_state(status="异常")
             return
 
-        self.expander.history.begin_user_history_capture(
-            self.script_info,
-            self.user_info,
-            failed=bool(self.user_info.log_record)
-            and not self.run_complete
-            and not self.stopped_manually,
-        )
-
         if self.log_monitor is not None:
             await self.log_monitor.stop()
 
-        await self.kill_managed_process()
+        async with self._replay_before_stop():
+            await self.kill_managed_process()
 
         await self._restore_managed_config()
 
@@ -737,12 +746,9 @@ class AutoProxyTask(AutoProxyWorker):
             )
 
         if history_records:
-            await self.expander.history.save_user_history(
-                history_records,
-                script=self.script_info,
-                user=self.user_info,
-                log_warning=logger.opt(exception=True).warning,
-            )
+            if not self.stopped_manually:
+                self._replay.attach(history_records)
+            await save_history(history_records)
 
         await self._push_statistic()
 
@@ -791,7 +797,8 @@ class AutoProxyTask(AutoProxyWorker):
             logger.opt(exception=True).warning(f"停止日志监控失败: {stop_error}")
 
         try:
-            await self.kill_managed_process()
+            async with self._replay_before_stop():
+                await self.kill_managed_process()
         except Exception as kill_error:
             logger.opt(exception=True).warning(f"清理 BAAH 进程失败: {kill_error}")
 

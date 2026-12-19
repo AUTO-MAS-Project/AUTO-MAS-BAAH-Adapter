@@ -51,5 +51,7 @@
   "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.label": "MirrorChyan CDK",
   "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.tip": "Empty falls back to global key",
   "plugins.baah_adapter.scripts.type.BAAH": "BAAH",
-  "plugins.baah_adapter.scripts.create.typeDesc.BAAH": "Blue Archive Aris Helper · daily task automation with instance management"
+  "plugins.baah_adapter.scripts.create.typeDesc.BAAH": "Blue Archive Aris Helper · daily task automation with instance management",
+  "plugins.baah_adapter.script.config.Run.failure_replay_enabled.label": "OBS Failure Replay",
+  "plugins.baah_adapter.script.config.Run.failure_replay_enabled.tip": "Save a replay only after the final failure of an account in this configuration. Set up and enable OBS Failure Replay in the toolbox first."
 }

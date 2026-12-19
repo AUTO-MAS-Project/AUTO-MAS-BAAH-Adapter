@@ -15,6 +15,7 @@ router.include_router(
 
 
 class BAAHAdapter(ScriptAdapterPlugin):
+    wants = ("obs.save_replay",)
     script_type_key = "BAAH"
     api_router = router
     decl = ScriptTypeDecl(

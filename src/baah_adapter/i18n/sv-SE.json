@@ -51,5 +51,7 @@
   "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.label": "MirrorChyan-CDK",
   "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.tip": "Empty faller tillbaka till global nyckel",
   "plugins.baah_adapter.scripts.type.BAAH": "BAAH",
-  "plugins.baah_adapter.scripts.create.typeDesc.BAAH": "Blue Archive Aris Helper · daglig arbetsautomation med instanshantering"
+  "plugins.baah_adapter.scripts.create.typeDesc.BAAH": "Blue Archive Aris Helper · daglig arbetsautomation med instanshantering",
+  "plugins.baah_adapter.script.config.Run.failure_replay_enabled.label": "OBS-repris vid fel",
+  "plugins.baah_adapter.script.config.Run.failure_replay_enabled.tip": "Spara en repris endast när ett konto i den här konfigurationen misslyckas efter sista försöket. Konfigurera och aktivera OBS i verktygslådan först."
 }

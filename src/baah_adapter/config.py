@@ -6,7 +6,7 @@ from datetime import datetime, tzinfo
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from auto_mas_core import Config, ScriptEntry, TagItem, UserEntry
+from auto_mas_core import Config, Plugin, ScriptEntry, TagItem, UserEntry, ui_visibility
 from auto_mas_core.host.config import (
     ConfigCollection,
     ConfigGroup,
@@ -249,7 +249,19 @@ class BAAHConfig(ScriptEntry):
             default_factory=lambda: 2, description="运行次数限制"
         )
 
+        failure_replay_enabled: Annotated[bool, ui(span=8)] = Field(
+            default=False, description="OBS 失败回放"
+        )
+
     Run: RunFields = Field(default_factory=RunFields)
+
+    @ui_visibility("Run.failure_replay_enabled")
+    def _failure_replay_visibility(self) -> UiVisibility:
+        return (
+            UiVisibility.SHOW
+            if Plugin.services.get("obs.save_replay") is not None
+            else UiVisibility.HIDE
+        )
 
     class ScriptFields(ConfigGroup):
         BAAHPath: BAAHInstallPath = Field(

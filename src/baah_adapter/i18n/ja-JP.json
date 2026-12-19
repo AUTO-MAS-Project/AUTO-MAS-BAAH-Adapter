@@ -51,5 +51,7 @@
   "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.label": "MirrorChyan CDK",
   "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.tip": "空欄ならグローバル Key にフォールバック",
   "plugins.baah_adapter.scripts.type.BAAH": "BAAH",
-  "plugins.baah_adapter.scripts.create.typeDesc.BAAH": "ブルーアーカイブのデイリータスク自動化と複数アカウント管理"
+  "plugins.baah_adapter.scripts.create.typeDesc.BAAH": "ブルーアーカイブのデイリータスク自動化と複数アカウント管理",
+  "plugins.baah_adapter.script.config.Run.failure_replay_enabled.label": "OBS 失敗時のリプレイ",
+  "plugins.baah_adapter.script.config.Run.failure_replay_enabled.tip": "この設定のアカウントで最終的に失敗した場合のみリプレイを保存します。先にツールボックスで OBS リプレイを設定し、有効にしてください。"
 }

@@ -51,5 +51,7 @@
   "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.label": "MirrorChyan-CDK",
   "plugins.baah_adapter.script.config.Update.MirrorChyanCDK.tip": "Leer fällt zurück auf den globalen Schlüssel",
   "plugins.baah_adapter.scripts.type.BAAH": "BAAH",
-  "plugins.baah_adapter.scripts.create.typeDesc.BAAH": "Blue Archive Aris Helper · tägliche Aufgabenautomatisierung mit Instanz-Management"
+  "plugins.baah_adapter.scripts.create.typeDesc.BAAH": "Blue Archive Aris Helper · tägliche Aufgabenautomatisierung mit Instanz-Management",
+  "plugins.baah_adapter.script.config.Run.failure_replay_enabled.label": "OBS-Wiederholung bei Fehlern",
+  "plugins.baah_adapter.script.config.Run.failure_replay_enabled.tip": "Speichert für diese Konfiguration nur beim endgültigen Fehlschlag eines Kontos ein Replay. Zuerst das OBS-Plugin in der Werkzeugkiste einrichten und aktivieren."
 }
